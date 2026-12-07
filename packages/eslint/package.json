@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./base": "./base.mjs"
+    "./base": "./base.mjs",
+    "./nestjs": "./nestjs.mjs",
+    "./react": "./react.mjs"
   },
   "peerDependencies": {
     "eslint": "^9.22.0",
@@ -13,6 +15,8 @@
   "dependencies": {
     "@eslint/js": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "~0.4.26",
     "globals": "^17.15.0",
     "typescript-eslint": "^8.74.0"
   }
