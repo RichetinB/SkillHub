@@ -70,6 +70,65 @@ services:
       timeout: 5s
       retries: 5
 
+  rustfs:
+    image: ${RUSTFS_IMAGE}
+    restart: unless-stopped
+
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_ADDRESS: ':9000'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+      RUSTFS_CONSOLE_ENABLE: 'true'
+
+    ports:
+      - '127.0.0.1:${RUSTFS_API_PORT:-9000}:9000'
+      - '127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001'
+
+    volumes:
+      - rustfs_data:/data
+
+    networks:
+      - backend
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - http://127.0.0.1:9000/health
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  rustfs-init:
+    image: amazon/aws-cli:2.27.41
+    restart: 'no'
+
+    depends_on:
+      rustfs:
+        condition: service_healthy
+
+    environment:
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_DEFAULT_REGION: ${S3_REGION}
+      AWS_EC2_METADATA_DISABLED: 'true'
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_BUCKET: ${S3_BUCKET}
+
+    entrypoint:
+      - /bin/bash
+      - /init.sh
+
+    volumes:
+      - ./infrastructure/rustfs/init.sh:/init.sh:ro
+
+    networks:
+      - backend
+
 networks:
   public:
     driver: bridge
@@ -80,3 +139,4 @@ networks:
 volumes:
   postgres_data:
   redis_data:
+  rustfs_data:
