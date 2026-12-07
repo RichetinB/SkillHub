@@ -1,0 +1,10 @@
+
+node_modules/
+dist/
+build/
+coverage/
+generated/
+pnpm-lock.yaml
+.husky/_/
+.venv/
+__pycache__/
