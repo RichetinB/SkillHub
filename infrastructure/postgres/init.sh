@@ -1,32 +1,67 @@
+
 #!/bin/bash
 
 set -euo pipefail
 
-psql \
-  --username "$POSTGRES_USER" \
-  --dbname "$POSTGRES_DB" \
-  --set ON_ERROR_STOP=1 \
-  --set api_user="$API_DB_USER" \
-  --set api_password="$API_DB_PASSWORD" \
-  --set api_db="$API_DB_NAME" \
-  --set resource_user="$RESOURCE_DB_USER" \
-  --set resource_password="$RESOURCE_DB_PASSWORD" \
-  --set resource_db="$RESOURCE_DB_NAME" <<'SQL'
+create_database() {
+    local db_name="$1"
+    local db_user="$2"
+    local db_password="$3"
 
-CREATE ROLE :"api_user"
-    WITH LOGIN PASSWORD :'api_password';
+    echo "Provisioning database: $db_name"
 
-CREATE DATABASE :"api_db"
-    OWNER :"api_user";
+    psql \
+        --username "$POSTGRES_USER" \
+        --dbname "$POSTGRES_DB" \
+        --set ON_ERROR_STOP=1 \
+        --set db_name="$db_name" \
+        --set db_user="$db_user" \
+        --set db_password="$db_password" <<'SQL'
 
-REVOKE ALL ON DATABASE :"api_db" FROM PUBLIC;
+SELECT format(
+    'CREATE ROLE %I WITH LOGIN PASSWORD %L',
+    :'db_user',
+    :'db_password'
+)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM pg_roles
+    WHERE rolname = :'db_user'
+)
+\gexec
 
-CREATE ROLE :"resource_user"
-    WITH LOGIN PASSWORD :'resource_password';
+SELECT format(
+    'CREATE DATABASE %I OWNER %I',
+    :'db_name',
+    :'db_user'
+)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM pg_database
+    WHERE datname = :'db_name'
+)
+\gexec
 
-CREATE DATABASE :"resource_db"
-    OWNER :"resource_user";
+REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
 
-REVOKE ALL ON DATABASE :"resource_db" FROM PUBLIC;
+GRANT CONNECT ON DATABASE :"db_name" TO :"db_user";
 
 SQL
+}
+
+create_database \
+    "$IDENTITY_DB_NAME" \
+    "$IDENTITY_DB_USER" \
+    "$IDENTITY_DB_PASSWORD"
+
+create_database \
+    "$COURSE_DB_NAME" \
+    "$COURSE_DB_USER" \
+    "$COURSE_DB_PASSWORD"
+
+create_database \
+    "$RESOURCE_DB_NAME" \
+    "$RESOURCE_DB_USER" \
+    "$RESOURCE_DB_PASSWORD"
+
+echo "PostgreSQL initialization completed."
