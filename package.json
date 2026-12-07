@@ -7,5 +7,24 @@
     "node": ">=24 <25",
     "pnpm": ">=10 <11"
   },
-  "packageManager": "pnpm@10.34.9"
+  "packageManager": "pnpm@10.34.9",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@skillhub/eslint-config": "workspace:*",
+    "@skillhub/typescript-config": "workspace:*",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript": "~5.9.3"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  }
 }
