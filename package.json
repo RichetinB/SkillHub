@@ -25,6 +25,7 @@
     "lint": "eslint --flag v10_config_lookup_from_file . --max-warnings=0",
     "lint:fix": "eslint --flag v10_config_lookup_from_file . --fix",
     "format": "prettier --write .",
+    "dev": "pnpm -r --parallel run start:dev",
     "format:check": "prettier --check ."
   }
 }

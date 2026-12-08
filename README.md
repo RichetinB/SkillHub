@@ -121,6 +121,7 @@ Exemples :
 ```text
 feat(api): add authentication
 fix(resource): handle missing file
+fix(auth): handle auth fix
 chore(infra): configure docker compose
 test(api): add health endpoint tests
 ```
