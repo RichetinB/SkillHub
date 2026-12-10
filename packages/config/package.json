@@ -1,0 +1,32 @@
+{
+  "name": "@skillhub/config",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Environment variables loading, shared by the Nest apps",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@skillhub/eslint-config": "workspace:*",
+    "@skillhub/typescript-config": "workspace:*",
+    "@types/node": "26.6.5",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@nestjs/microservices": "^12.6.3"
+  }
+}

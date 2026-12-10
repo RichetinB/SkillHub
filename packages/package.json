@@ -8,5 +8,8 @@
     ".": {
       "types": "./index.ts"
     }
+  },
+  "dependencies": {
+    "@nestjs/microservices": "^12.6.3"
   }
 }

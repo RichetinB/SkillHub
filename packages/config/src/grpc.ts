@@ -1,0 +1,16 @@
+import type { GrpcOptions } from '@nestjs/microservices';
+import { fileURLToPath } from 'url';
+
+export type GrpcPackage = 'auth';
+
+const PROTO_DIR = fileURLToPath(new URL('../../proto/', import.meta.url));
+
+export const grpcConfig = (opt: GrpcPackage, url: string): GrpcOptions => {
+  return {
+    options: {
+      url: url,
+      package: opt,
+      protoPath: `${PROTO_DIR}${opt}.proto`,
+    },
+  };
+};
