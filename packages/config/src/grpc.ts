@@ -1,3 +1,4 @@
+import { Transport } from '@nestjs/microservices';
 import type { GrpcOptions } from '@nestjs/microservices';
 import { fileURLToPath } from 'url';
 
@@ -7,6 +8,7 @@ const PROTO_DIR = fileURLToPath(new URL('../../proto/', import.meta.url));
 
 export const grpcConfig = (opt: GrpcPackage, url: string): GrpcOptions => {
   return {
+    transport: Transport.GRPC,
     options: {
       url: url,
       package: opt,

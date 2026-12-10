@@ -22,11 +22,14 @@
   "dependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/core": "^11.0.1",
-    "@nestjs/microservices": "11.2.12",
     "@nestjs/platform-express": "^11.0.1",
     "@skillhub/contracts": "workspace:*",
+    "@skillhub/config": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
+  },
+  "peerDependencies": {
+    "@nestjs/microservices": "11.2.12"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

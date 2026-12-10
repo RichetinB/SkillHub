@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Post } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { AuthGrpcService } from '@skillhub/contracts';
+import { console } from 'inspector/promises';
 
 @Controller('auth')
 export class AuthController {
@@ -18,6 +19,7 @@ export class AuthController {
 
   @Get('test')
   test() {
+    console.log('test');
     return this.grpc
       .getService<AuthGrpcService>('AuthService')
       .ping({ message: 'Hello from gateway' });
