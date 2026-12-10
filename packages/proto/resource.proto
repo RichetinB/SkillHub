@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package resource;
+
+service ResourceService {
+  rpc Ping (PingRequest) returns (PingResponse);
+  rpc GetResource (GetResourceRequest) returns (GetResourceResponse);
+  rpc CreateResource (CreateResourceRequest) returns (GetResourceResponse);
+  rpc ListResources (ListResourcesRequest) returns (ListResourcesResponse);
+  rpc RequestUpload (RequestUploadRequest) returns (RequestUploadResponse);
+  rpc CompleteUpload (CompleteUploadRequest) returns (CompleteUploadResponse);
+  rpc RequestDownload (RequestDownloadRequest) returns (RequestDownloadResponse);
+}
+
+message PingRequest {
+  string message = 1;
+}
+
+message PingResponse {
+  string message = 1;   
+}
+
+message GetResourceRequest {
+  string id = 1;
+}
+
+message GetResourceResponse {
+  string id = 1;
+  string courseId = 2;
+  string ownerId = 3;
+  string title = 4;
+  string status = 5;
+}
+
+message CreateResourceRequest {
+  string courseId = 1;
+  string ownerId = 2;
+  string title = 3;
+  optional string description = 4;
+  optional string chapterId = 5;
+}
+
+message ListResourcesRequest {
+  string courseId = 1;
+}
+
+message ListResourcesResponse {
+  repeated GetResourceResponse resources = 1;
+}
+
+message RequestUploadRequest {
+  string resourceId = 1;
+  string filename = 2;
+  string mimeType = 3;
+}
+
+message RequestUploadResponse {
+  string uploadUrl = 1;
+  string objectKey = 2;
+  int32 expiresIn = 3;
+  string uploadId = 4;
+}
+
+message CompleteUploadRequest {
+  string uploadId = 1;
+}
+
+message CompleteUploadResponse {
+  string resourceId = 1;
+  string fileId = 2;
+  string filename = 3;
+  string mimeType = 4;
+  string size = 5;
+  string status = 6;
+}
+
+message RequestDownloadRequest {
+  string resourceId = 1;
+}
+
+message RequestDownloadResponse {
+  string downloadUrl = 1;
+  string filename = 2;
+  string mimeType = 3;
+  string size = 4;
+  int32 expiresIn = 5;
+}

@@ -2,7 +2,7 @@ import { Transport } from '@nestjs/microservices';
 import type { GrpcOptions } from '@nestjs/microservices';
 import { fileURLToPath } from 'url';
 
-export type GrpcPackage = 'auth';
+export type GrpcPackage = 'auth' | 'resource';
 
 const PROTO_DIR = fileURLToPath(new URL('../../proto/', import.meta.url));
 
