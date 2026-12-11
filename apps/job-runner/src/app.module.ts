@@ -1,10 +1,17 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { BullModule } from '@nestjs/bullmq';
+import { redisConfig } from '@skillhub/config';
+
+import { ResourceModule } from './resource/resource.module';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    BullModule.forRootAsync({
+      useFactory: () => ({
+        connection: redisConfig(),
+      }),
+    }),
+    ResourceModule,
+  ],
 })
 export class AppModule {}

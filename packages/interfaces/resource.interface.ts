@@ -1,3 +1,5 @@
+import type { Observable } from 'rxjs';
+
 export interface GetResourceRequest {
   id: string;
 }
@@ -26,6 +28,10 @@ export interface ResourceGrpcService {
   requestDownload(request: RequestDownloadRequest): Promise<RequestDownloadResponse>;
 
   deleteResource(request: DeleteResourceRequest): Promise<DeleteResourceResponse>;
+
+  cleanupResource(request: CleanupResourceRequest): Promise<CleanupResourceResponse>;
+
+  cleanupUpload(request: CleanupUploadRequest): Promise<CleanupUploadResponse>;
 }
 
 export interface CreateResourceRequest {
@@ -89,4 +95,28 @@ export interface DeleteResourceRequest {
 export interface DeleteResourceResponse {
   resourceId: string;
   status: string;
+}
+
+export interface CleanupResourceRequest {
+  resourceId: string;
+}
+
+export interface CleanupResourceResponse {
+  resourceId: string;
+  success: boolean;
+}
+
+export interface ResourceServiceClient {
+  cleanupResource(request: CleanupResourceRequest): Observable<CleanupResourceResponse>;
+
+  cleanupUpload(request: CleanupUploadRequest): Observable<CleanupUploadResponse>;
+}
+
+export interface CleanupUploadRequest {
+  uploadId: string;
+}
+
+export interface CleanupUploadResponse {
+  uploadId: string;
+  success: boolean;
 }

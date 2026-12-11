@@ -3,13 +3,28 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "types": "./index.ts",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "proto"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsc --watch --preserveWatchOutput"
+  },
+  "devDependencies": {
+    "@nestjs/microservices": "11",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
   "dependencies": {
-    "@nestjs/microservices": "^12.6.3"
+    "rxjs": "^7.8.2"
   }
 }

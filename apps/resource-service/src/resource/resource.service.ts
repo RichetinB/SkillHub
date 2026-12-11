@@ -14,14 +14,32 @@ import type {
   RequestDownloadResponse,
   DeleteResourceRequest,
   DeleteResourceResponse,
+  CleanupResourceRequest,
+  CleanupResourceResponse,
+  CleanupUploadRequest,
+  CleanupUploadResponse,
 } from '@skillhub/contracts';
 import { StorageService } from '../storage/storage.service';
+
+import { InjectQueue } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
+
+import {
+  RESOURCE_QUEUE,
+  RESOURCE_CLEANUP_JOB,
+  UPLOAD_CLEANUP_JOB,
+} from '@skillhub/contracts';
+
+import type { ResourceJobData } from '@skillhub/contracts';
 
 @Injectable()
 export class ResourceService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+
+    @InjectQueue(RESOURCE_QUEUE)
+    private readonly resourceQueue: Queue<ResourceJobData>,
   ) {}
 
   findAll(courseId: string) {
@@ -80,14 +98,14 @@ export class ResourceService {
 
     const expiresIn = 300;
 
-    const expiresAt = new Date(Date.now() + expiresIn * 1000);
-
     const objectKey = `uploads/${resource.id}/${randomUUID()}.pdf`;
 
     const uploadUrl = await this.storage.generateUploadUrl(
       objectKey,
       request.mimeType,
     );
+
+    const expiresAt = new Date(Date.now() + expiresIn * 1000);
 
     const session = await this.prisma.uploadSession.create({
       data: {
@@ -99,6 +117,29 @@ export class ResourceService {
         expiresAt,
       },
     });
+
+    // NOUVEAU : planification du nettoyage
+    await this.resourceQueue.add(
+      UPLOAD_CLEANUP_JOB,
+      {
+        uploadId: session.id,
+      },
+      {
+        jobId: `upload-cleanup-${session.id}`,
+        delay: Math.max(0, session.expiresAt.getTime() - Date.now()),
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+        removeOnComplete: {
+          age: 3600,
+        },
+        removeOnFail: {
+          age: 86400,
+        },
+      },
+    );
 
     return {
       uploadId: session.id,
@@ -301,9 +342,97 @@ export class ResourceService {
       },
     });
 
+    await this.resourceQueue.add(
+      RESOURCE_CLEANUP_JOB,
+      {
+        resourceId: resource.id,
+      },
+      {
+        jobId: `resource-cleanup-${resource.id}`,
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+        removeOnComplete: {
+          age: 3600,
+        },
+        removeOnFail: {
+          age: 86400,
+        },
+      },
+    );
+
     return {
       resourceId: resource.id,
       status: 'DELETED',
+    };
+  }
+
+  async cleanupResource(
+    request: CleanupResourceRequest,
+  ): Promise<CleanupResourceResponse> {
+    const resource = await this.prisma.resource.findUnique({
+      where: {
+        id: request.resourceId,
+      },
+      include: {
+        files: true,
+      },
+    });
+
+    if (!resource) {
+      throw new RpcException({
+        code: status.NOT_FOUND,
+        message: 'Resource not found',
+      });
+    }
+
+    if (resource.status !== 'DELETED' || !resource.deletedAt) {
+      throw new RpcException({
+        code: status.FAILED_PRECONDITION,
+        message: 'Resource must be deleted before cleanup',
+      });
+    }
+
+    for (const file of resource.files) {
+      await this.storage.deleteObject(file.bucket, file.objectKey);
+    }
+
+    return {
+      resourceId: resource.id,
+      success: true,
+    };
+  }
+
+  async cleanupUpload(
+    request: CleanupUploadRequest,
+  ): Promise<CleanupUploadResponse> {
+    const session = await this.prisma.uploadSession.findUnique({
+      where: {
+        id: request.uploadId,
+      },
+    });
+
+    if (!session) {
+      throw new RpcException({
+        code: status.NOT_FOUND,
+        message: 'Upload session not found',
+      });
+    }
+
+    if (session.expiresAt > new Date()) {
+      throw new RpcException({
+        code: status.FAILED_PRECONDITION,
+        message: 'Upload session has not expired',
+      });
+    }
+
+    await this.storage.deleteObject(session.bucket, session.objectKey);
+
+    return {
+      uploadId: session.id,
+      success: true,
     };
   }
 }
