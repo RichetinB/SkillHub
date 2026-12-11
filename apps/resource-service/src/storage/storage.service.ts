@@ -6,6 +6,7 @@ import {
   HeadObjectCommand,
   CopyObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
@@ -120,5 +121,14 @@ export class StorageService {
     return getSignedUrl(this.publicClient, command, {
       expiresIn,
     });
+  }
+
+  async deleteObject(bucket: string, objectKey: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: bucket,
+        Key: objectKey,
+      }),
+    );
   }
 }

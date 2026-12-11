@@ -11,6 +11,8 @@ service ResourceService {
   rpc CompleteUpload (CompleteUploadRequest) returns (CompleteUploadResponse);
   rpc RequestDownload (RequestDownloadRequest) returns (RequestDownloadResponse);
   rpc DeleteResource (DeleteResourceRequest) returns (DeleteResourceResponse);
+  rpc CleanupResource (CleanupResourceRequest) returns (CleanupResourceResponse);
+  rpc CleanupUpload (CleanupUploadRequest) returns (CleanupUploadResponse);
 }
 
 message PingRequest {
@@ -94,4 +96,22 @@ message DeleteResourceRequest {
 message DeleteResourceResponse {
   string resourceId = 1;
   string status = 2;
+}
+
+message CleanupResourceRequest {
+  string resourceId = 1;
+}
+
+message CleanupResourceResponse {
+  string resourceId = 1;
+  bool success = 2;
+}
+
+message CleanupUploadRequest {
+  string uploadId = 1;
+}
+
+message CleanupUploadResponse {
+  string uploadId = 1;
+  bool success = 2;
 }
