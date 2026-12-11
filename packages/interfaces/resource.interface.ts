@@ -24,6 +24,8 @@ export interface ResourceGrpcService {
   completeUpload(request: CompleteUploadRequest): Promise<CompleteUploadResponse>;
 
   requestDownload(request: RequestDownloadRequest): Promise<RequestDownloadResponse>;
+
+  deleteResource(request: DeleteResourceRequest): Promise<DeleteResourceResponse>;
 }
 
 export interface CreateResourceRequest {
@@ -78,4 +80,13 @@ export interface RequestDownloadResponse {
   mimeType: string;
   size: string;
   expiresIn: number;
+}
+
+export interface DeleteResourceRequest {
+  resourceId: string;
+}
+
+export interface DeleteResourceResponse {
+  resourceId: string;
+  status: string;
 }

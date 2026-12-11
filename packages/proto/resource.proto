@@ -10,6 +10,7 @@ service ResourceService {
   rpc RequestUpload (RequestUploadRequest) returns (RequestUploadResponse);
   rpc CompleteUpload (CompleteUploadRequest) returns (CompleteUploadResponse);
   rpc RequestDownload (RequestDownloadRequest) returns (RequestDownloadResponse);
+  rpc DeleteResource (DeleteResourceRequest) returns (DeleteResourceResponse);
 }
 
 message PingRequest {
@@ -84,4 +85,13 @@ message RequestDownloadResponse {
   string mimeType = 3;
   string size = 4;
   int32 expiresIn = 5;
+}
+
+message DeleteResourceRequest {
+  string resourceId = 1;
+}
+
+message DeleteResourceResponse {
+  string resourceId = 1;
+  string status = 2;
 }

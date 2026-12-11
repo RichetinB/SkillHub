@@ -12,6 +12,8 @@ import type {
   RequestUploadResponse,
   RequestDownloadRequest,
   RequestDownloadResponse,
+  DeleteResourceRequest,
+  DeleteResourceResponse,
 } from '@skillhub/contracts';
 import { StorageService } from '../storage/storage.service';
 
@@ -269,6 +271,39 @@ export class ResourceService {
       mimeType: file.mimeType,
       size: file.size.toString(),
       expiresIn,
+    };
+  }
+
+  async deleteResource(
+    request: DeleteResourceRequest,
+  ): Promise<DeleteResourceResponse> {
+    const resource = await this.prisma.resource.findUnique({
+      where: {
+        id: request.resourceId,
+      },
+    });
+
+    if (!resource) {
+      throw new RpcException({
+        code: status.NOT_FOUND,
+        message: 'Resource not found',
+      });
+    }
+
+    await this.prisma.resource.updateMany({
+      where: {
+        id: resource.id,
+        deletedAt: null,
+      },
+      data: {
+        status: 'DELETED',
+        deletedAt: new Date(),
+      },
+    });
+
+    return {
+      resourceId: resource.id,
+      status: 'DELETED',
     };
   }
 }

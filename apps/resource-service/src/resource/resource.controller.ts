@@ -11,11 +11,13 @@ import type {
   RequestUploadResponse,
   CompleteUploadResponse,
   RequestDownloadResponse,
+  DeleteResourceResponse,
 } from '@skillhub/contracts';
 
 import { ListResourcesDto } from './dto/list-resources.dto';
 import { CompleteUploadDto } from './dto/complete-upload.dto';
 import { RequestDownloadDto } from './dto/request-download.dto';
+import { DeleteResourceDto } from './dto/delete-resource.dto';
 
 @Controller('resources')
 export class ResourceController {
@@ -88,5 +90,10 @@ export class ResourceController {
     request: RequestDownloadDto,
   ): Promise<RequestDownloadResponse> {
     return this.resourceService.requestDownload(request);
+  }
+
+  @GrpcMethod('ResourceService', 'DeleteResource')
+  deleteResource(request: DeleteResourceDto): Promise<DeleteResourceResponse> {
+    return this.resourceService.deleteResource(request);
   }
 }
